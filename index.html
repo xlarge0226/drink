@@ -14,18 +14,20 @@
     --primary: #0284c7; --primary-text: #ffffff; --border: #cbd5e1; --nav: #e2e8f0;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 16px 16px 88px; line-height: 1.5; }
+  body { background: var(--bg); color: var(--text); padding: 16px 16px 88px; line-height: 1.55; }
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
   h1 { font-size: 1.2rem; font-weight: 700; }
   .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
   .card h2 { font-size: 1.05rem; margin-bottom: 6px; color: var(--primary); }
-  .sub { font-size: 0.88rem; color: var(--sub); margin-bottom: 12px; }
+  .sub { font-size: 0.86rem; color: var(--sub); margin-bottom: 10px; }
   .item { border-top: 1px solid var(--border); padding: 10px 0; }
   .item-label { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
-  .item-text { font-size: 0.9rem; color: var(--text); }
+  .item-text { font-size: 0.9rem; color: var(--text); white-space: pre-line; }
   .btn { display: block; width: 100%; background: var(--primary); color: var(--primary-text); border: none; border-radius: 10px; padding: 12px; font-size: 1rem; font-weight: 700; margin-top: 12px; text-align: center; }
   .opt-btn { display: block; width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 0.95rem; text-align: left; margin-top: 8px; }
+  .chk-row { display: flex; align-items: flex-start; gap: 10px; border-top: 1px solid var(--border); padding: 10px 0; font-size: 0.92rem; }
+  .chk-row input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); }
   .page { display: none; }
   .page.active { display: block; }
   nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; }
@@ -84,98 +86,3 @@ const DB = {
     ],
     confirmText: '已了解'
   },
-  steps: [],
-  conclusions: [],
-  tickets: [],
-  notes: [],
-  checklist: [],
-  laws: []
-};
-
-let ack = false, curStep = null, curConc = null, timerSec = 900, timerId = null;
-
-function go(page, btn) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + page).classList.add('active');
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  renderAll();
-}
-
-function renderMain() {
-  const el = document.getElementById('page-main');
-  if (!ack) {
-    el.innerHTML = `<div class="card"><h2>${DB.briefing.title}</h2><div class="sub">${DB.briefing.subtitle}</div>` +
-      DB.briefing.items.map(i => `<div class="item"><div class="item-label">${i.label}</div><div class="item-text">${i.text}</div></div>`).join('') +
-      `<button class="btn" onclick="ack=true;curStep=DB.steps[0]||null;renderMain()">${DB.briefing.confirmText}</button></div>`;
-    return;
-  }
-  if (curConc) {
-    el.innerHTML = `<div class="card"><h2>${curConc.title}</h2><div class="item-text">${curConc.summary}</div>` +
-      `<button class="btn" onclick="curConc=null;curStep=DB.steps[0]||null;renderMain()">重新判斷</button></div>`;
-    return;
-  }
-  const st = curStep || DB.steps[0];
-  if (!st) {
-    el.innerHTML = `<div class="card"><h2>處置流程待補齊</h2><div class="sub">已完成現場告知，接續貼上問答與結論資料即可開始點選。</div>` +
-      `<button class="btn" onclick="ack=false;renderMain()">返回告知畫面</button></div>`;
-    return;
-  }
-  el.innerHTML = `<div class="card"><h2>${st.question}</h2>` +
-    st.options.map((o, idx) => `<button class="opt-btn" onclick="pickOpt(${idx})">${o.label}</button>`).join('') +
-    `<button class="btn" style="background:transparent;color:var(--sub);border:1px solid var(--border)" onclick="ack=false;renderMain()">返回告知畫面</button></div>`;
-}
-
-function pickOpt(idx) {
-  const st = curStep || DB.steps[0];
-  const opt = st.options[idx];
-  if (!opt) return;
-  if (opt.conclusion) {
-    curConc = DB.conclusions.find(c => c.id === opt.conclusion) || { title: opt.label, summary: '結論資料將於後續段落補齊。' };
-    renderMain();
-  } else if (opt.next) {
-    curStep = DB.steps.find(s => s.id === opt.next) || null;
-    renderMain();
-  }
-}
-
-function renderListPage(id, title, arr, emptyMsg) {
-  const el = document.getElementById('page-' + id);
-  if (!arr || !arr.length) {
-    el.innerHTML = `<div class="card"><h2>${title}</h2><div class="sub">${emptyMsg}</div></div>`;
-    return;
-  }
-  el.innerHTML = arr.map(x => `<div class="card"><h2>${x.title}</h2>${x.sub ? `<div class="sub">${x.sub}</div>` : ''}<div class="item-text" style="white-space:pre-line">${x.body}</div></div>`).join('');
-}
-
-function renderTimer() {
-  const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
-  const s = String(timerSec % 60).padStart(2, '0');
-  document.getElementById('page-timer').innerHTML = `<div class="card"><h2>15 分鐘觀察計時器</h2><div class="sub">漱口或飲酒後靜待 15 分鐘再行吹氣測驗</div>` +
-    `<div style="font-size:2.4rem;font-weight:700;text-align:center;margin:16px 0;color:var(--primary)">${m}:${s}</div>` +
-    `<button class="btn" onclick="startTimer()">開始 / 繼續計時</button>` +
-    `<button class="opt-btn" style="text-align:center" onclick="pauseTimer()">暫停</button>` +
-    `<button class="opt-btn" style="text-align:center" onclick="resetTimer()">重設為 15:00</button></div>`;
-}
-
-function startTimer() {
-  if (timerId) return;
-  timerId = setInterval(() => {
-    if (timerSec > 0) { timerSec--; renderTimer(); } else { pauseTimer(); }
-  }, 1000);
-}
-function pauseTimer() { clearInterval(timerId); timerId = null; }
-function resetTimer() { pauseTimer(); timerSec = 900; renderTimer(); }
-
-function renderAll() {
-  renderMain();
-  renderListPage('tickets', '罰單例稿', DB.tickets, '罰單例稿將於後續段落補齊。');
-  renderListPage('notes', '筆錄範例', DB.notes, '筆錄範例將於後續段落補齊。');
-  renderListPage('checklist', '卷宗檢核', DB.checklist, '卷宗檢核清單將於後續段落補齊。');
-  renderListPage('laws', '法令查詢', DB.laws, '法令條文將於後續段落補齊。');
-  renderTimer();
-}
-renderAll();
-</script>
-</body>
-</html>
