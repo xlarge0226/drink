@@ -217,3 +217,142 @@ const DB = {
       body: '問：遭警方攔查時車上是否載有其他乘客？該車輛所有人為何人？\n答：車上載有○○○（年籍資料），車輛為我本人（或○○○）所有；警方已依法對同車乘客製單舉發，並當場移置保管該車輛。'
     }
   ],
+  checklist: [
+    {
+      title: '刑事移送卷宗（0.25 mg/L 以上）',
+      items: [
+        '刑事案件報告書（陳報單）',
+        '現行犯逮捕通知書（告知家屬／指定親友紀錄）',
+        '犯罪嫌疑人權利告知書（三項告知簽名）',
+        '警詢筆錄（含指認犯罪嫌疑人／車輛照片）',
+        '呼氣酒精濃度測試紀錄表（貼附酒測器列印紙本並簽名）',
+        '生理平衡檢測觀察紀錄表（如未達 0.25 涉不能安全駕駛時必附）',
+        '酒測器檢定合格證書影本',
+        '舉發違反道路交通管理事件通知單（紅單影本）',
+        '移置保管車輛收據／代保管物件收據影本',
+        '健康狀況調查表,
+        '現場蒐證照片（人車合影、酒測器螢幕數值、密錄器畫面截圖）',
+        '前科素行資料表（5 年內累犯查核）'
+      ]
+    },
+    {
+      title: '純行政裁罰卷宗（0.15～0.24 mg/L 或拒測）',
+      items: [
+        '舉發違反道路交通管理事件通知單（駕駛人＋同車乘客連坐）',
+        '呼氣酒精濃度測試紀錄表（或拒測紀錄表）',
+        '酒測器檢定合格證書影本',
+        '移置保管車輛收據／代保管物件收據',
+        '密錄器完整告知及施測／拒測影音檔歸檔'
+      ]
+    }
+  ],
+  laws: [
+    {
+      title: '刑法第 185 條之 3（不能安全駕駛罪）',
+      sub: '吐氣酒精濃度達每公升 0.25 毫克或血液中酒精濃度達 0.05% 以上',
+      body: '駕駛動力交通工具而有下列情形之一者，處 3 年以下有期徒刑，得併科 30 萬元以下罰金：\n一、吐氣所含酒精濃度達每公升 0.25 毫克或血液中酒精濃度達 0.05% 以上。\n二、有前款以外之其他情事足認服用酒類或其他相類之物，致不能安全駕駛。\n（10 年內再犯因而致人於死者，處無期徒刑或 5 年以上有期徒刑，得併科 300 萬元以下罰金；致重傷者，處 3 年以上 10 年以下有期徒刑，得併科 200 萬元以下罰金。）'
+    },
+    {
+      title: '道路交通管理處罰條例第 35 條（酒駕與拒測核心規定）',
+      sub: '行政罰鍰、移置保管、吊扣牌照 2 年、同車乘客連坐',
+      body: '• 第 1 項第 1 款：汽機車駕駛人酒精濃度超過規定標準，機車處 1.5 萬～9 萬元、汽車處 3 萬～12 萬元，並當場移置保管該汽機車及吊扣其駕駛執照 1～2 年；附載未滿 12 歲兒童或因而肇事致人受傷者，並吊扣其駕駛執照 2～4 年。\n• 第 4 項：拒絕接受第 1 項測試之檢定者，處 18 萬元罰鍰，並當場移置保管該汽機車、吊銷其駕駛執照（3 年內不得考領）及施以道路交通安全講習。\n• 第 8 項：汽機車駕駛人有第 1 項或第 4 項情形之一者，同車年滿 18 歲乘客處 6,000～15,000 元罰鍰（但年滿 70 歲、心智障礙或汽車運輸業之乘客，不在此限）。\n• 第 9 項：汽機車駕駛人有第 1 項、第 3 項至第 5 項之情形之一，吊扣該汽機車牌照 2 年。'
+    },
+    {
+      title: '道路交通管理處罰條例第 73 條（慢車酒駕與拒測）',
+      sub: '微型電動二輪車、電動輔助自行車、腳踏自行車',
+      body: '• 第 2 項：慢車駕駛人酒精濃度超過規定標準者，處 1,200 元以上 2,400 元以下罰鍰，並當場禁止其駕駛；駕駛微型電動二輪車者，並當場移置保管該微型電動二輪車。\n• 第 3 項：慢車駕駛人拒絕接受前項測試之檢定者，處 4,800 元罰鍰，並當場禁止其駕駛；駕駛微型電動二輪車者，並當場移置保管該微型電動二輪車。'
+    }
+  ]
+};
+
+let ack = false, curStep = null, curConc = null, timerSec = 900, timerId = null;
+const chkState = {};
+
+function go(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderAll();
+}
+
+function renderMain() {
+  const el = document.getElementById('page-main');
+  if (!ack) {
+    el.innerHTML = `<div class="card"><h2>${DB.briefing.title}</h2><div class="sub">${DB.briefing.subtitle}</div>` +
+      DB.briefing.items.map(i => `<div class="item"><div class="item-label">${i.label}</div><div class="item-text">${i.text}</div></div>`).join('') +
+      `<button class="btn" onclick="ack=true;curStep=DB.steps[0];renderMain()">${DB.briefing.confirmText}</button></div>`;
+    return;
+  }
+  if (curConc) {
+    el.innerHTML = `<div class="card"><h2>${curConc.title}</h2><div class="item-text">${curConc.summary}</div>` +
+      `<button class="btn" onclick="curConc=null;curStep=DB.steps[0];renderMain()">重新判斷</button>` +
+      `<button class="btn" style="background:transparent;color:var(--sub);border:1px solid var(--border)" onclick="ack=false;curConc=null;renderMain()">返回現場告知</button></div>`;
+    return;
+  }
+  const st = curStep || DB.steps[0];
+  el.innerHTML = `<div class="card"><h2>${st.question}</h2>` +
+    st.options.map((o, idx) => `<button class="opt-btn" onclick="pickOpt(${idx})">${o.label}</button>`).join('') +
+    `<button class="btn" style="background:transparent;color:var(--sub);border:1px solid var(--border)" onclick="ack=false;renderMain()">返回現場告知</button></div>`;
+}
+
+function pickOpt(idx) {
+  const st = curStep || DB.steps[0];
+  const opt = st.options[idx];
+  if (!opt) return;
+  if (opt.conclusion) {
+    curConc = DB.conclusions.find(c => c.id === opt.conclusion);
+    renderMain();
+  } else if (opt.next) {
+    curStep = DB.steps.find(s => s.id === opt.next);
+    renderMain();
+  }
+}
+
+function renderListPage(id, arr) {
+  document.getElementById('page-' + id).innerHTML = arr.map(x =>
+    `<div class="card"><h2>${x.title}</h2>${x.sub ? `<div class="sub">${x.sub}</div>` : ''}<div class="item-text">${x.body}</div></div>`
+  ).join('');
+}
+
+function renderChecklist() {
+  document.getElementById('page-checklist').innerHTML = DB.checklist.map((sec, sIdx) =>
+    `<div class="card"><h2>${sec.title}</h2>` +
+    sec.items.map((txt, iIdx) => {
+      const k = sIdx + '_' + iIdx;
+      return `<label class="chk-row"><input type="checkbox" ${chkState[k] ? 'checked' : ''} onchange="chkState['${k}']=this.checked"><span>${txt}</span></label>`;
+    }).join('') + `</div>`
+  ).join('');
+}
+
+function renderTimer() {
+  const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+  const s = String(timerSec % 60).padStart(2, '0');
+  document.getElementById('page-timer').innerHTML = `<div class="card"><h2>15 分鐘觀察計時器</h2><div class="sub">漱口或飲酒後靜待 15 分鐘再行吹氣測驗</div>` +
+    `<div style="font-size:2.4rem;font-weight:700;text-align:center;margin:16px 0;color:var(--primary)">${m}:${s}</div>` +
+    `<button class="btn" onclick="startTimer()">開始 / 繼續計時</button>` +
+    `<button class="opt-btn" style="text-align:center" onclick="pauseTimer()">暫停</button>` +
+    `<button class="opt-btn" style="text-align:center" onclick="resetTimer()">重設為 15:00</button></div>`;
+}
+
+function startTimer() {
+  if (timerId) return;
+  timerId = setInterval(() => {
+    if (timerSec > 0) { timerSec--; renderTimer(); } else { pauseTimer(); }
+  }, 1000);
+}
+function pauseTimer() { clearInterval(timerId); timerId = null; }
+function resetTimer() { pauseTimer(); timerSec = 900; renderTimer(); }
+
+function renderAll() {
+  renderMain();
+  renderListPage('tickets', DB.tickets);
+  renderListPage('notes', DB.notes);
+  renderChecklist();
+  renderListPage('laws', DB.laws);
+  renderTimer();
+}
+renderAll();
+</script>
+</body>
+</html>
