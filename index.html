@@ -1,268 +1,181 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>酒駕案件處置助手</title>
-  <style>
-    :root {
-      --bg:#0f172a; --card:#1e293b; --card2:#162032; --inp:#0b1220;
-      --txt:#f8fafc; --sub:#94a3b8; --bdr:#334155; --acc:#38bdf8;
-      --acc-bg:rgba(56,189,248,.14); --red:#f87171; --red-bg:rgba(248,113,113,.14);
-      --ok:#34d399; --ok-bg:rgba(52,211,153,.14); --warn:#fbbf24; --warn-bg:rgba(251,191,36,.14);
-    }
-    body.bright {
-      --bg:#f1f5f9; --card:#fff; --card2:#f8fafc; --inp:#f1f5f9;
-      --txt:#0f172a; --sub:#475569; --bdr:#cbd5e1; --acc:#0284c7;
-      --acc-bg:rgba(2,132,199,.12); --red:#dc2626; --red-bg:rgba(220,38,38,.1);
-      --ok:#059669; --ok-bg:rgba(5,150,105,.12); --warn:#b45309; --warn-bg:rgba(180,83,9,.12);
-    }
-    *{box-sizing:border-box}
-    body{margin:0;padding:0 0 84px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--txt);line-height:1.55}
-    header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bdr)}
-    .title{font-weight:700;font-size:1.05rem}
-    .mode-btn{background:var(--acc-bg);color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:4px 12px;font-size:.8rem;cursor:pointer}
-    main{max-width:740px;margin:0 auto;padding:12px}
-    .page{display:none}.page.active{display:block}
-    .card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:14px;margin-bottom:12px}
-    .h{font-weight:700;font-size:1rem;margin-bottom:4px}
-    .s{color:var(--acc);font-size:.82rem;margin-bottom:8px}
-    .d{color:var(--sub);font-size:.9rem;margin-bottom:10px;white-space:pre-line}
-    .choice{display:block;width:100%;text-align:left;background:var(--card2);color:var(--txt);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-size:.92rem}
-    .choice:hover{border-color:var(--acc)}
-    .btn{background:var(--card2);color:var(--txt);border:1px solid var(--bdr);border-radius:8px;padding:8px 14px;font-size:.88rem;cursor:pointer;margin-right:6px;margin-top:4px}
-    .pri{background:var(--acc);color:#082f49;border:none;font-weight:700}
-    .copy{background:var(--acc-bg);color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:5px 10px;font-size:.8rem;cursor:pointer;float:right}
-    .tpl{background:var(--inp);border:1px dashed var(--bdr);border-radius:8px;padding:10px;margin:8px 0 10px;white-space:pre-line;font-size:.88rem}
-    .verdict-box{background:var(--ok-bg);border:1px solid var(--ok);border-radius:8px;padding:10px;margin:8px 0 10px;white-space:pre-line;font-size:.9rem}
-    .note-arrest{background:var(--red-bg);border:1px solid var(--red);color:var(--txt);border-radius:8px;padding:10px;margin:8px 0 10px;white-space:pre-line;font-size:.88rem;font-weight:600}
-    .hint-place{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:10px;margin:8px 0 10px;white-space:pre-line;font-size:.88rem}
-    .chk{display:flex;align-items:flex-start;gap:10px;padding:9px 2px;border-bottom:1px solid var(--bdr);cursor:pointer}
-    .chk:last-child{border-bottom:none}
-    .chk input{margin-top:4px;transform:scale(1.15)}
-    .divider-line{border:none;border-top:2px solid var(--acc);margin:16px 0}
-    .inp{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--inp);color:var(--txt);margin-bottom:10px;font-size:.92rem}
-    .timer{text-align:center;font-size:2.8rem;font-weight:800;color:var(--acc);margin:12px 0}
-    #err{display:none;background:var(--red-bg);border:1px solid var(--red);border-radius:10px;padding:10px;margin-bottom:12px;font-size:.85rem;white-space:pre-line}
-    nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:1px solid var(--bdr);padding:6px 2px;z-index:10}
-    .nb{background:none;border:none;color:var(--sub);font-size:.7rem;cursor:pointer;padding:4px 0}
-    .nb.active{color:var(--acc);font-weight:700}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>酒駕案件處置助手</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --sub: #94a3b8;
+    --primary: #38bdf8; --primary-text: #0f172a; --border: #334155; --nav: #0b1120;
+  }
+  body.light {
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --sub: #475569;
+    --primary: #0284c7; --primary-text: #ffffff; --border: #cbd5e1; --nav: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px 16px 88px; line-height: 1.5; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  h1 { font-size: 1.2rem; font-weight: 700; }
+  .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 1.05rem; margin-bottom: 6px; color: var(--primary); }
+  .sub { font-size: 0.88rem; color: var(--sub); margin-bottom: 12px; }
+  .item { border-top: 1px solid var(--border); padding: 10px 0; }
+  .item-label { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+  .item-text { font-size: 0.9rem; color: var(--text); }
+  .btn { display: block; width: 100%; background: var(--primary); color: var(--primary-text); border: none; border-radius: 10px; padding: 12px; font-size: 1rem; font-weight: 700; margin-top: 12px; text-align: center; }
+  .opt-btn { display: block; width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 0.95rem; text-align: left; margin-top: 8px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; }
+  nav button { background: none; border: none; color: var(--sub); font-size: 0.75rem; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav button.active { color: var(--primary); font-weight: 700; }
+</style>
 </head>
 <body>
   <header>
-    <div class="title">酒駕案件處置助手</div>
-    <button class="mode-btn" type="button" onclick="toggleMode()">明亮模式</button>
+    <h1>酒駕案件處置助手</h1>
+    <button class="btn-outline" onclick="document.body.classList.toggle('light')">切換明暗</button>
   </header>
-  <main>
-    <div id="err"></div>
-    <section id="page-wizard" class="page active"><div id="wizard-container"></div></section>
-    <section id="page-tickets" class="page"><div id="tickets-container"></div></section>
-    <section id="page-notes" class="page"><div id="notes-container"></div></section>
-    <section id="page-checklist" class="page"><div id="checklist-container"></div></section>
-    <section id="page-laws" class="page">
-      <div class="card">
-        <div class="h">法令查詢</div>
-        <input id="law-q" class="inp" placeholder="搜尋法條、金額、移置保管、駕照、講習..." oninput="renderLaws()" />
-      </div>
-      <div id="laws-container"></div>
-    </section>
-    <section id="page-timer" class="page">
-      <div class="card">
-        <div class="h">15 分鐘觀察／漱口計時</div>
-        <div id="t-disp" class="timer">15:00</div>
-        <div style="text-align:center">
-          <button id="t-btn" class="btn pri" type="button" onclick="toggleTimer()">開始計時</button>
-          <button class="btn" type="button" onclick="resetTimer(900)">重設 15 分鐘</button>
-        </div>
-      </div>
-    </section>
-  </main>
+
+  <div id="page-main" class="page active"></div>
+  <div id="page-tickets" class="page"></div>
+  <div id="page-notes" class="page"></div>
+  <div id="page-checklist" class="page"></div>
+  <div id="page-laws" class="page"></div>
+  <div id="page-timer" class="page"></div>
+
   <nav>
-    <button class="nb active" data-p="wizard" onclick="go('wizard',this)">🧭<br>主畫面</button>
-    <button class="nb" data-p="tickets" onclick="go('tickets',this)">🧾<br>罰單例稿</button>
-    <button class="nb" data-p="notes" onclick="go('notes',this)">📝<br>筆錄範例</button>
-    <button class="nb" data-p="checklist" onclick="go('checklist',this)">✅<br>卷宗檢核</button>
-    <button class="nb" data-p="laws" onclick="go('laws',this)">⚖️<br>法令查詢</button>
-    <button class="nb" data-p="timer" onclick="go('timer',this)">⏱️<br>15分計時</button>
+    <button class="active" onclick="go('main', this)">🧭<span>主畫面</span></button>
+    <button onclick="go('tickets', this)">📄<span>罰單例稿</span></button>
+    <button onclick="go('notes', this)">📝<span>筆錄範例</span></button>
+    <button onclick="go('checklist', this)">✅<span>卷宗檢核</span></button>
+    <button onclick="go('laws', this)">⚖️<span>法令查詢</span></button>
+    <button onclick="go('timer', this)">⏱️<span>15分計時</span></button>
   </nav>
-  <script>
-    window.addEventListener('error',function(e){var b=document.getElementById('err');if(b){b.style.display='block';b.textContent='錯誤：'+(e.message||'')+(e.lineno?' (第'+e.lineno+'行)':'');}});
-  </script>
-  <script>
-window.DUI_DATA = {
+
+<script>
+const DB = {
   briefing: {
     title: '現場攔停告知與拒測法律效果',
-    subtitle: '抓到疑似酒駕時，請先完成以下詢問與告知（全程開啟密錄器錄音錄影）',
+    subtitle: '攔查疑似酒駕時，請全程開啟密錄器錄音錄影，並依序完成下列詢問與法定告知',
     items: [
       {
-        label: '1. 確認生理狀態與飲酒時間',
-        text: '詢問駕駛人：「何時飲用最後一口酒？距今是否已滿 15 分鐘？」（未滿 15 分鐘或有漱口、嘔吐情形，應先漱口並靜待滿 15 分鐘再行施測，並啟動「15分計時」）。'
+        label: '1. 詢問飲酒時間與生理狀態（15 分鐘觀察）',
+        text: '詢問駕駛人：「何時飲用最後一口酒？喝了什麼酒？距今是否已滿 15 分鐘？」若未滿 15 分鐘，或剛漱口、嘔吐、打嗝，應先以清水漱口並靜待滿 15 分鐘再行施測（可點右下角「15分計時」）。'
       },
       {
-        label: '2. 依法告知拒測法律效果（道交條例第35條第4項）',
-        text: '明確告知：「若拒絕接受酒精濃度測試檢定，將處新臺幣 18 萬元罰鍰、當場移置保管該汽機車、吊銷駕駛執照（3 年內不得考領，致人重傷或死亡者終身不得考領），並施以道路交通安全講習；另得依刑事訴訟法第 205 條之 2 報請檢察官核發鑑定許可書強制抽血。」'
+        label: '2. 依法告知拒測法律效果（道交條例第 35 條第 4 項）',
+        text: '明確告知：「若拒絕接受酒精濃度測試檢定，將處新臺幣 18 萬元罰鍰、當場移置保管該汽機車、吊銷駕駛執照（3 年內不得考領，致人重傷或死亡者終身不得考領）、吊扣該汽機車牌照 2 年，並施以道路交通安全講習；另得依刑事訴訟法第 205 條之 2 報請檢察官核發鑑定許可書強制抽血。」'
       },
       {
-        label: '3. 確認施測意願',
-        text: '請駕駛人明確表態「願意配合吹氣酒測」或「拒絕酒測」，並錄下完整對話畫面。'
+        label: '3. 慢車拒測告知（道交條例第 73 條第 3 項）',
+        text: '若駕駛微型電動二輪車、電動輔助自行車或腳踏自行車拒測，明確告知：「拒絕接受酒精濃度測試檢定者，處新臺幣 4,800 元罰鍰，並當場禁止其駕駛；微型電動二輪車當場移置保管。」'
+      },
+      {
+        label: '4. 確認身體狀況與同行人／連坐情形',
+        text: '詢問駕駛人有無高血壓、心臟病、氣喘或吹氣不適情形（若客觀不能吹氣，告知將依規定報請抽血檢定）；同時清查車上是否有年滿 18 歲同車乘客（連坐處罰）或未滿 12 歲兒童。'
+      },
+      {
+        label: '5. 確認施測意願與全程錄影',
+        text: '請駕駛人明確表態「願意配合吹氣酒測」或「拒絕酒測」，並錄下完整告知對話、酒測器歸零畫面及吹氣數值顯示。'
       }
     ],
-    confirmText: '已完成告知，進入處置流程'
+    confirmText: '已了解'
   },
-  steps: [
-    {
-      id: 'step1',
-      question: '駕駛人是否同意接受吹氣酒測？',
-      options: [
-        { label: '同意吹氣酒測', next: 'step2_blow' },
-        { label: '明確拒絕酒測', conclusion: 'refuse_test' }
-      ]
-    },
-    {
-      id: 'step2_blow',
-      question: '酒測值達多少（mg/L 或 %）？',
-      options: [
-        { label: '0.15 mg/L 以上、未達 0.25 mg/L', conclusion: 'admin_only' },
-        { label: '0.25 mg/L 以上', conclusion: 'criminal_185_3' }
-      ]
-    }
-  ],
+  steps: [],
   conclusions: [],
   tickets: [],
   notes: [],
   checklist: [],
   laws: []
 };
+
+let ack = false, curStep = null, curConc = null, timerSec = 900, timerId = null;
+
+function go(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderAll();
+}
+
+function renderMain() {
+  const el = document.getElementById('page-main');
+  if (!ack) {
+    el.innerHTML = `<div class="card"><h2>${DB.briefing.title}</h2><div class="sub">${DB.briefing.subtitle}</div>` +
+      DB.briefing.items.map(i => `<div class="item"><div class="item-label">${i.label}</div><div class="item-text">${i.text}</div></div>`).join('') +
+      `<button class="btn" onclick="ack=true;curStep=DB.steps[0]||null;renderMain()">${DB.briefing.confirmText}</button></div>`;
+    return;
+  }
+  if (curConc) {
+    el.innerHTML = `<div class="card"><h2>${curConc.title}</h2><div class="item-text">${curConc.summary}</div>` +
+      `<button class="btn" onclick="curConc=null;curStep=DB.steps[0]||null;renderMain()">重新判斷</button></div>`;
+    return;
+  }
+  const st = curStep || DB.steps[0];
+  if (!st) {
+    el.innerHTML = `<div class="card"><h2>處置流程待補齊</h2><div class="sub">已完成現場告知，接續貼上問答與結論資料即可開始點選。</div>` +
+      `<button class="btn" onclick="ack=false;renderMain()">返回告知畫面</button></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="card"><h2>${st.question}</h2>` +
+    st.options.map((o, idx) => `<button class="opt-btn" onclick="pickOpt(${idx})">${o.label}</button>`).join('') +
+    `<button class="btn" style="background:transparent;color:var(--sub);border:1px solid var(--border)" onclick="ack=false;renderMain()">返回告知畫面</button></div>`;
+}
+
+function pickOpt(idx) {
+  const st = curStep || DB.steps[0];
+  const opt = st.options[idx];
+  if (!opt) return;
+  if (opt.conclusion) {
+    curConc = DB.conclusions.find(c => c.id === opt.conclusion) || { title: opt.label, summary: '結論資料將於後續段落補齊。' };
+    renderMain();
+  } else if (opt.next) {
+    curStep = DB.steps.find(s => s.id === opt.next) || null;
+    renderMain();
+  }
+}
+
+function renderListPage(id, title, arr, emptyMsg) {
+  const el = document.getElementById('page-' + id);
+  if (!arr || !arr.length) {
+    el.innerHTML = `<div class="card"><h2>${title}</h2><div class="sub">${emptyMsg}</div></div>`;
+    return;
+  }
+  el.innerHTML = arr.map(x => `<div class="card"><h2>${x.title}</h2>${x.sub ? `<div class="sub">${x.sub}</div>` : ''}<div class="item-text" style="white-space:pre-line">${x.body}</div></div>`).join('');
+}
+
+function renderTimer() {
+  const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+  const s = String(timerSec % 60).padStart(2, '0');
+  document.getElementById('page-timer').innerHTML = `<div class="card"><h2>15 分鐘觀察計時器</h2><div class="sub">漱口或飲酒後靜待 15 分鐘再行吹氣測驗</div>` +
+    `<div style="font-size:2.4rem;font-weight:700;text-align:center;margin:16px 0;color:var(--primary)">${m}:${s}</div>` +
+    `<button class="btn" onclick="startTimer()">開始 / 繼續計時</button>` +
+    `<button class="opt-btn" style="text-align:center" onclick="pauseTimer()">暫停</button>` +
+    `<button class="opt-btn" style="text-align:center" onclick="resetTimer()">重設為 15:00</button></div>`;
+}
+
+function startTimer() {
+  if (timerId) return;
+  timerId = setInterval(() => {
+    if (timerSec > 0) { timerSec--; renderTimer(); } else { pauseTimer(); }
+  }, 1000);
+}
+function pauseTimer() { clearInterval(timerId); timerId = null; }
+function resetTimer() { pauseTimer(); timerSec = 900; renderTimer(); }
+
+function renderAll() {
+  renderMain();
+  renderListPage('tickets', '罰單例稿', DB.tickets, '罰單例稿將於後續段落補齊。');
+  renderListPage('notes', '筆錄範例', DB.notes, '筆錄範例將於後續段落補齊。');
+  renderListPage('checklist', '卷宗檢核', DB.checklist, '卷宗檢核清單將於後續段落補齊。');
+  renderListPage('laws', '法令查詢', DB.laws, '法令條文將於後續段落補齊。');
+  renderTimer();
+}
+renderAll();
 </script>
-  <script>
-    var acknowledged=false, stepId='step_1_bac', hist=[], inited=false, sec=900, iv=null, twoTicketsMode=false;
-    function gd(){return window.DUI_DATA||(typeof DUI_DATA!=='undefined'?DUI_DATA:null);}
-    function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-    function showDataErr(){var c=document.getElementById('wizard-container');if(c)c.innerHTML='<div class="card"><div class="h">讀取失敗</div><div class="d">無法載入 ./data.js</div></div>';}
-    function toggleMode(){document.body.classList.toggle('bright');}
-    function isTwoTicketsStep(n){return n==='verdict_2_tickets'||String(n||'').indexOf('res_2_')===0||String(n||'').indexOf('two_')===0;}
-    function go(p,el){
-      document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active');});
-      var t=document.getElementById('page-'+p);if(t)t.classList.add('active');
-      document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('active');});
-      if(el)el.classList.add('active');
-      var d=gd();
-      if(p==='tickets'&&d)renderTickets(d.tickets);
-      if(p==='notes'&&d)renderCards('notes-container',d.notes,'尚無筆錄範例');
-      if(p==='checklist'&&d)renderChecklist();
-      if(p==='laws'&&d)renderLaws();
-    }
-    function cp(txt,btn){
-      var ok=function(){if(!btn)return;var o=btn.textContent;btn.textContent='已複製 ✓';setTimeout(function(){btn.textContent=o;},1500);};
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt||'').then(ok).catch(ok);}else{ok();}
-    }
-    function renderCards(id,arr,emptyMsg){
-      var box=document.getElementById(id);if(!box)return;
-      if(!Array.isArray(arr)||!arr.length){box.innerHTML='<div class="card"><div class="d">'+emptyMsg+'</div></div>';return;}
-      box.innerHTML=arr.map(function(it){
-        var t=it.template||'';
-        return '<div class="card">'+(t?'<button class="copy" type="button" data-tpl="'+encodeURIComponent(t)+'" onclick="cp(decodeURIComponent(this.getAttribute(\'data-tpl\')),this)">複製範例</button>':'')+
-          '<div class="h">'+esc(it.title)+'</div>'+(it.sub?'<div class="s">'+esc(it.sub)+'</div>':'')+
-          (t?'<div class="tpl">'+esc(t)+'</div>':'')+
-          (it.content||it.text?'<div class="d">'+esc(it.content||it.text)+'</div>':'')+
-          (it.note?'<div class="d" style="font-size:.8rem;margin-bottom:0">'+esc(it.note)+'</div>':'')+'</div>';
-      }).join('');
-    }
-    function renderTickets(arr){
-      if(!Array.isArray(arr)){renderCards('tickets-container',[],'尚無罰單例稿');return;}
-      var list=arr.slice();
-      if(twoTicketsMode){
-        list.sort(function(a,b){
-          var a2=(a.id==='ticket_other_traffic'||String(a.title||'').indexOf('第 2 張')!==-1)?0:1;
-          var b2=(b.id==='ticket_other_traffic'||String(b.title||'').indexOf('第 2 張')!==-1)?0:1;
-          return a2-b2;
-        });
-      }
-      renderCards('tickets-container',list,'尚無罰單例稿');
-    }
-    function ackBriefing(){
-      acknowledged=true;
-      hist=[];
-      twoTicketsMode=false;
-      var d=gd();
-      stepId=(d&&d.steps&&d.steps.step_1_bac)?'step_1_bac':(d&&d.steps?Object.keys(d.steps)[0]:'step_1_bac');
-      renderWizard();
-    }
-    function renderWizard(){
-      var d=gd(),box=document.getElementById('wizard-container');if(!box||!d)return;
-      if(!acknowledged){
-        var b=d.briefing||{};
-        box.innerHTML='<div class="card"><div class="h">'+esc(b.title||'現場先期提示與告知')+'</div>'+
-          '<div class="s">'+(esc(b.sub||'抓到疑似酒駕時，請先完成以下詢問與告知'))+'</div>'+
-          '<div class="d" style="color:var(--txt)">'+esc(b.body||'')+'</div>'+
-          '<button class="btn pri" type="button" onclick="ackBriefing()">已了解</button></div>';
-        return;
-      }
-      if(!d.steps)return;
-      var st=d.steps[stepId]||d.steps[Object.keys(d.steps)[0]];if(!st)return;
-      var html='<div class="card"><div class="h">'+esc(st.title)+'</div>'+(st.sub?'<div class="s">'+esc(st.sub)+'</div>':'')+(st.desc?'<div class="d">'+esc(st.desc)+'</div>':'');
-      if(st.arrestNote)html+='<div class="note-arrest">'+esc(st.arrestNote)+'</div>';
-      if(st.verdict)html+='<div class="verdict-box"><div class="h">'+esc(st.verdict)+'</div>'+(st.verdictDetail?'<div class="d" style="margin-bottom:0">'+esc(st.verdictDetail)+'</div>':'')+'</div>';
-      if(st.placeHint)html+='<div class="hint-place">'+esc(st.placeHint)+'</div>';
-      if(Array.isArray(st.choices)){st.choices.forEach(function(c){html+='<button class="choice" type="button" onclick="pickStep(\''+esc(c.next||'')+'\')">'+esc(c.label)+'</button>';});}
-      if(hist.length)html+='<button class="btn" type="button" onclick="backStep()">回上一步</button>';
-      html+='<button class="btn" type="button" onclick="resetStep()">重新開始</button></div>';
-      box.innerHTML=html;
-    }
-    function pickStep(n){
-      var d=gd();
-      if(n&&d&&d.steps&&d.steps[n]){
-        hist.push(stepId);
-        stepId=n;
-        twoTicketsMode=isTwoTicketsStep(n);
-        renderWizard();
-        if(d.tickets)renderTickets(d.tickets);
-      }
-    }
-    function backStep(){
-      if(hist.length){stepId=hist.pop();twoTicketsMode=isTwoTicketsStep(stepId);renderWizard();}
-      else{acknowledged=false;renderWizard();}
-    }
-    function resetStep(){
-      acknowledged=false;hist=[];twoTicketsMode=false;
-      var d=gd();if(d&&d.steps)stepId=(d.steps.step_1_bac?'step_1_bac':Object.keys(d.steps)[0]);
-      renderWizard();
-    }
-    function renderChecklist(){
-      var d=gd(),box=document.getElementById('checklist-container');if(!box)return;
-      if(!d||!Array.isArray(d.checklist)||!d.checklist.length){box.innerHTML='<div class="card"><div class="d">尚無檢核項目</div></div>';return;}
-      var crim=d.checklist.filter(function(c){return c.group==='刑案'||String(c.id||'').indexOf('crim_')===0;});
-      var traf=d.checklist.filter(function(c){return c.group==='交通'||String(c.id||'').indexOf('traf_')===0;});
-      var mkItem=function(c){
-        var ttl=typeof c==='string'?c:(c.title||c.label||'');
-        return '<label class="chk"><input type="checkbox"'+(c.checked?' checked':'')+' /><div><div style="font-weight:600">'+esc(ttl)+'</div>'+(c.detail?'<div class="d" style="margin:0">'+esc(c.detail)+'</div>':'')+'</div></label>';
-      };
-      box.innerHTML='<div class="card"><div class="h">刑案卷宗檢核</div><div class="s">刑事偵查／移送檢核項目</div>'+crim.map(mkItem).join('')+'</div>'+
-        '<hr class="divider-line" />'+
-        '<div class="card"><div class="h">交通卷宗檢核</div><div class="s">道路交通違規舉發／保管處置檢核項目</div>'+traf.map(mkItem).join('')+'</div>';
-    }
-    function renderLaws(){
-      var d=gd(),box=document.getElementById('laws-container');if(!box)return;
-      if(!d||!Array.isArray(d.laws)||!d.laws.length){box.innerHTML='<div class="card"><div class="d">尚無法令資料</div></div>';return;}
-      var q=(document.getElementById('law-q')?document.getElementById('law-q').value:'').trim().toLowerCase();
-      var list=d.laws.filter(function(l){return !q||((l.title||'')+' '+(l.sub||'')+' '+(l.content||l.text||'')).toLowerCase().indexOf(q)!==-1;});
-      renderCards('laws-container',list,'查無符合條文');
-    }
-    function showT(){var m=Math.floor(Math.max(0,sec)/60),r=Math.max(0,sec)%60,el=document.getElementById('t-disp');if(el)el.textContent=(m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
-    function toggleTimer(){
-      var b=document.getElementById('t-btn');
-      if(iv){clearInterval(iv);iv=null;if(b)b.textContent='繼續計時';return;}
-      if(sec<=0)sec=900;if(b)b.textContent='暫停計時';
-      iv=setInterval(function(){sec--;showT();if(sec<=0){clearInterval(iv);iv=null;if(b)b.textContent='開始計時';}},1000);
-    }
-    function resetTimer(n){if(iv){clearInterval(iv);iv=null;}sec=n;showT();var b=document.getElementById('t-btn');if(b)b.textContent='開始計時';}
-    function initApp(){
-      if(inited)return;var d=gd();if(!d)return showDataErr();inited=true;
-      renderWizard();renderTickets(d.tickets);renderCards('notes-container',d.notes,'尚無筆錄範例');
-      renderChecklist();renderLaws();showT();
-    }
-    document.addEventListener('DOMContentLoaded',function(){if(gd())initApp();});
-  </script>
 </body>
 </html>
